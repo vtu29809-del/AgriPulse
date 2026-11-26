@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPulse — Crop Recommendation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+
+        html, body {
+          min-height: 100%;
+          margin: 0;
+          font-family: 'Poppins', sans-serif;
+          font-weight: 300;
+          font-size: 15px;
+          line-height: 1.7;
+          color: #c4c3ca;
+          background-color: #1f2029;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          overflow-x: hidden;
+          padding-bottom: 40px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #ffeba7;
+            border-radius: 10px;
+            border: 2px solid #1f2029;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #ffcc80;
+        }
+
+        ::-webkit-scrollbar-track {
+            background-color: #1f2029;
+            border-radius: 10px;
+        }
+
+        .navbar {
+          width: 100%;
+          background-color: #1f2029;
+          padding: 10px 0;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 1000;
+        }
+
+        .navbar ul {
+          list-style: none;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          margin: 0;
+          padding: 0;
+        }
+
+        .navbar ul li {
+          margin: 0 20px;
+        }
+
+        .navbar ul li a {
+          text-decoration: none;
+          color: #ffeba7;
+          font-size: 18px;
+          font-weight: 500;
+          transition: all 0.3s ease;
+        }
+
+        .navbar ul li a:hover {
+          color: #ffffff;
+          text-decoration: underline;
+        }
+
+        .login-box {
+          width: min(560px, 92vw);
+          padding: 40px;
+          background: rgba(31, 32, 41, 0.95);
+          box-shadow: 0 15px 25px rgba(0, 0, 0, 0.6);
+          border-radius: 15px;
+          margin-top: 85px;
+          box-sizing: border-box;
+        }
+
+        .login-box h2 {
+          margin-bottom: 24px;
+          color: #ffeba7;
+          text-align: center;
+          font-weight: 600;
+          letter-spacing: 1.5px;
+        }
+
+        .login-box h3 {
+          margin-top: 20px;
+          color: #ffeba7;
+          font-size: 15px;
+        }
+
+        .login-box .user-box {
+          position: relative;
+          margin-bottom: 28px;
+        }
+
+        .login-box .user-box input {
+          width: 100%;
+          padding: 10px 0;
+          font-size: 16px;
+          color: #c4c3ca;
+          background: #1f2029;
+          border: none;
+          border-bottom: 1px solid #c4c3ca;
+          outline: none;
+          transition: all 0.3s ease;
+        }
+
+        .login-box .user-box input:focus {
+          border-bottom: 1px solid #ffeba7;
+        }
+
+        .login-box .user-box label {
+          position: absolute;
+          top: 0;
+          left: 0;
+          padding: 10px 0;
+          font-size: 15px;
+          color: #c4c3ca;
+          pointer-events: none;
+          transition: 0.3s;
+        }
+
+        .login-box .user-box input:focus ~ label,
+        .login-box .user-box input:valid ~ label,
+        .login-box .user-box input:not(:placeholder-shown) ~ label {
+          top: -20px;
+          left: 0;
+          color: #ffeba7;
+          font-size: 12px;
+        }
+
+        .recommendation a, .suggestions a, .technique-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .recommendation a:hover, .suggestions a:hover, .technique-links a:hover {
+            color: #ffeba7;
+            text-decoration: underline;
+        }
+
+        .button-container {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          margin-top: 20px;
+        }
+
+        button {
+          display: inline-block;
+          padding: 10px 20px;
+          font-size: 15px;
+          text-transform: uppercase;
+          color: #ffeba7;
+          background: transparent;
+          border: 2px solid #ffeba7;
+          border-radius: 5px;
+          cursor: pointer;
+          transition: all 0.3s ease-in-out;
+        }
+
+        button:hover {
+          background-color: #ffeba7;
+          color: #102770;
+          box-shadow: 0 4px 10px rgba(255, 235, 167, 0.5);
+          border-color: #ffeba7;
+        }
+
+        .suggestions, .technique-links {
+          list-style-type: none;
+          padding: 0;
+        }
+
+        .suggestions li, .technique-links li {
+          color: #c4c3ca;
+          margin: 5px 0;
+        }
+
+        .suggestions li::before {
+          content: "🌾";
+          margin-right: 10px;
+        }
+
+        .technique-links li::before {
+          content: "🌱";
+          margin-right: 10px;
+        }
+
+        .error-banner {
+          margin-top: 20px;
+          padding: 12px 16px;
+          border-radius: 8px;
+          background: rgba(220, 53, 69, 0.18);
+          border: 1px solid #ff6b6b;
+          color: #ffb3b3;
+        }
+
+        .guidance-card {
+          margin-top: 20px;
+          padding: 16px;
+          background: rgba(255, 255, 255, 0.04);
+          border-left: 4px solid #ffeba7;
+          border-radius: 8px;
+          font-size: 14px;
+        }
+
+        .guidance-card p {
+          margin: 6px 0;
+        }
+
+        .disclaimer {
+          margin-top: 18px;
+          padding: 10px 14px;
+          font-size: 12.5px;
+          color: #b8b8c2;
+          background: rgba(255, 235, 167, 0.08);
+          border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <ul>
+            <li><a href="{{ url_for('homepage') }}">Home</a></li>
+            <li><a href="{{ url_for('techniques') }}">Techniques</a></li>
+            <li><a href="{{ url_for('crops1') }}">Crops</a></li>
+            <li><a href="{{ url_for('scheme_list') }}">Schemes</a></li>
+            <li><a href="{{ url_for('npk_input') }}">NPK Advisor</a></li>
+            <li><a href="{{ url_for('disease_list') }}">Diseases</a></li>
+        </ul>
+    </nav>
+
+    <div class="login-box">
+        <h2>Crop Recommendation System</h2>
+        <form method="POST" action="{{ url_for('recommend') }}" id="recommend-form">
+            <h3>Enter the following soil and climate details:</h3>
+            {% set ranges = {
+                'Soil_pH': ('0', '14', 'Soil pH (0 - 14)'),
+                'Nitrogen_Content': ('0', '500', 'Nitrogen Content (0 - 500)'),
+                'Phosphorus_Content': ('0', '500', 'Phosphorus Content (0 - 500)'),
+                'Potassium_Content': ('0', '500', 'Potassium Content (0 - 500)'),
+                'Rainfall_mm': ('0', '5000', 'Rainfall in mm (0 - 5000)'),
+                'Temperature_C': ('0', '60', 'Temperature in °C (0 - 60)'),
+                'Humidity_percent': ('0', '100', 'Humidity % (0 - 100)')
+            } %}
+            {% for column in columns %}
+            {% set bounds = ranges.get(column, ('0', '10000', column)) %}
+            <div class="user-box">
+                <input
+                    type="number"
+                    step="0.01"
+                    min="{{ bounds[0] }}"
+                    max="{{ bounds[1] }}"
+                    id="{{ column }}"
+                    name="{{ column }}"
+                    placeholder=" "
+                    required
+                    value="{{ request.form.get(column, '') }}"
+                >
+                <label for="{{ column }}">{{ bounds[2] }}</label>
+            </div>
+            {% endfor %}
+            <div class="button-container">
+                <button type="submit">Recommend Crop</button>
+                <button type="button" onclick="resetForm()">Reset</button>
+            </div>
+        </form>
+
+        {% if error %}
+        <div class="error-banner" role="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if recommendation %}
+        <h3>Recommended Crop</h3>
+        <p class="recommendation">
+            <a href="{{ url_for('crop_detail', crop_name=recommendation) }}"><strong>{{ recommendation }}</strong></a>
+        </p>
+
+        <h3>Other Suggestions</h3>
+        <ul class="suggestions">
+            {% for crop in suggestions %}
+            <li><a href="{{ url_for('crop_detail', crop_name=crop) }}">{{ crop }}</a></li>
+            {% endfor %}
+        </ul>
+
+        {% if crop_guidance %}
+        <div class="guidance-card">
+            <h3>Cultivation &amp; Technique Guidance for {{ recommendation }}</h3>
+            <p><strong>Overview:</strong> {{ crop_guidance['Crop Selection'] }}</p>
+            <p><strong>Climate:</strong> {{ crop_guidance['Climatic Requirements'] }}</p>
+            <p><strong>Soil:</strong> {{ crop_guidance['Soil Requirements'] }}</p>
+            <p><strong>Planting:</strong> {{ crop_guidance['Planting Methodology'] }}</p>
+            <p><strong>Irrigation:</strong> {{ crop_guidance['Irrigation Management'] }}</p>
+            <p><strong>Fertilization:</strong> {{ crop_guidance['Fertilization and Soil Nutrition'] }}</p>
+            <p><a href="{{ url_for('crop_detail', crop_name=recommendation) }}">View full crop cultivation guide &rarr;</a></p>
+        </div>
+        {% endif %}
+
+        {% if related_techniques %}
+        <h3>Related Farming Techniques</h3>
+        <ul class="technique-links">
+            {% for tech in related_techniques %}
+            <li><a href="{{ url_for('technique_detail', technique_name=tech) }}">{{ tech }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+
+        {% if disclaimer %}
+        <p class="disclaimer">{{ disclaimer }}</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function resetForm() {
+            const form = document.getElementById("recommend-form");
+            form.querySelectorAll("input").forEach(function(input) {
+                input.value = '';
+            });
+        }
+    </script>
+</body>
+</html>

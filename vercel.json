@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "appin.py": {
+      "includeFiles": "{templates/**,static/**,*.csv,crop_model.pkl}"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+.venv/
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+render.yaml
+runtime.txt
+requirements-dev.txt
+node_modules/
+build/

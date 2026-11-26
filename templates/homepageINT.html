@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriPulse — Smart AI Agriculture &amp; Farmer Advisory System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      color: #e0e0e0;
+      overflow-x: hidden;
+    }
+
+    .background-images {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-img {
+      position: absolute;
+      width: 150px;
+      height: auto;
+      opacity: 0.2;
+      mix-blend-mode: multiply;
+      z-index: 0;
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      background-color: #111;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 32px;
+      margin: 0;
+    }
+
+    .header-controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 3;
+    }
+
+    #weather-icon {
+      font-size: 30px;
+      cursor: pointer;
+      transition: transform 0.3s, color 0.3s;
+    }
+
+    #weather-icon:hover {
+      transform: scale(1.2);
+      color: yellow;
+    }
+
+    .translate-button {
+      background-color: #FFD700;
+      color: #111;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+
+    #google_translate_element {
+      display: none;
+      position: absolute;
+      top: 60px;
+      right: 20px;
+      background: #333;
+      padding: 10px;
+      border-radius: 5px;
+      z-index: 3;
+    }
+
+    #weather-card {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      background: #111;
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+      display: none;
+      z-index: 1000;
+      width: 250px;
+    }
+
+    #weather-card input {
+      width: 100%;
+      padding: 5px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: none;
+    }
+
+    #weather-card button {
+      width: 100%;
+      background: yellow;
+      color: black;
+      padding: 6px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    main {
+      display: flex;
+      flex-direction: row;
+      padding: 40px 20px;
+      gap: 40px;
+    }
+
+    .roadmap {
+      flex: 0 0 200px;
+      position: fixed;
+      top: 120px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .roadmap-point {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      font-size: 1rem;
+      color: #888;
+      position: relative;
+    }
+
+    .roadmap-point::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #555;
+      margin-right: 10px;
+      border: 2px solid transparent;
+    }
+
+    .roadmap-point.active {
+      color: #FFD700;
+      font-weight: bold;
+    }
+
+    .roadmap-point.active::before {
+      background-color: #FFD700;
+      border: 2px solid #FFF;
+    }
+
+    .card-section {
+      margin-left: 260px;
+      padding-bottom: 100px;
+      flex: 1;
+    }
+
+    .card-wrapper {
+      margin-bottom: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-box {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+      justify-content: center;
+      width: 90%;
+      background-color: #111;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+    }
+
+    .flip-card {
+      width: 22rem;
+      height: 350px;
+      perspective: 1000px;
+      position: relative;
+    }
+
+    .flip-inner {
+      width: 100%;
+      height: 100%;
+      transition: transform 1s ease;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0.25rem 0.25rem 0.5rem rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-front {
+      background: #333;
+    }
+
+    .card-back {
+      background: #222;
+      color: #FFD700;
+      transform: rotateY(180deg);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .card__background {
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .card__content {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 2rem;
+      height: 100%;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 40%, #000 100%);
+      position: relative;
+      z-index: 2;
+      transform: translateY(62%);
+      transition: transform 500ms ease-out;
+      box-sizing: border-box;
+    }
+
+    .flip-card:hover .card__content {
+      transform: translateY(0);
+    }
+
+    .card__title {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.5em;
+      color: #e0e0e0;
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .card__description {
+      font-family: "Lato", sans-serif;
+      font-size: 1em;
+      color: #FFD700;
+      margin-bottom: 2rem;
+      opacity: 0;
+      transition: opacity 500ms ease-in;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .flip-card:hover .card__description {
+      opacity: 1;
+    }
+
+    .card__button {
+      padding: 0.75em 1.6em;
+      font-variant: small-caps;
+      font-weight: bold;
+      border-radius: 0.45em;
+      border: 1px solid #FFD700;
+      background: none;
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.125rem;
+      color: #FFD700;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 500ms ease-in;
+    }
+
+    .flip-card:hover .card__button {
+      opacity: 1;
+    }
+
+    .card-info-box {
+      max-width: 400px;
+      color: #ccc;
+      font-size: 1rem;
+      line-height: 1.6;
+      border-left: 2px solid #FFD700;
+      padding-left: 20px;
+    }
+
+    .card-info-box h3 {
+      color: #FFD700;
+      margin-top: 0;
+    }
+
+    footer {
+      background-color: #111;
+      color: #e0e0e0;
+      text-align: center;
+      padding: 10px;
+      width: 100%;
+    }
+
+    /* Hide scrollbars */
+    ::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-images">
+    <img src="{{ url_for('static', filename='images/peasT.png') }}" class="bg-img" style="top: 5%; left: 5%; width: 80px;">
+    <img src="{{ url_for('static', filename='images/cornT.png') }}" class="bg-img" style="top: 15%; left: 75%; width: 85px;">
+    <img src="{{ url_for('static', filename='images/cottonT.png') }}" class="bg-img" style="top: 35%; left: 15%; width: 90px;">
+    <img src="{{ url_for('static', filename='images/wheatT.png') }}" class="bg-img" style="top: 60%; left: 80%; width: 85px;">
+    <img src="{{ url_for('static', filename='images/tomatoT.png') }}" class="bg-img" style="top: 50%; left: 40%; width: 70px;">
+    <img src="{{ url_for('static', filename='images/garlicT.png') }}" class="bg-img" style="top: 25%; left: 50%; width: 75px;">
+    <img src="{{ url_for('static', filename='images/oatsT.png') }}" class="bg-img" style="top: 70%; left: 10%; width: 90px;">
+    <img src="{{ url_for('static', filename='images/chilliT.png') }}" class="bg-img" style="top: 80%; left: 60%; width: 80px;">
+    <img src="{{ url_for('static', filename='images/sugarcaneT.png') }}" class="bg-img" style="top: 85%; left: 30%; width: 100px;">
+  </div>
+
+  <header>
+    <h1>AgriPulse: Smart AI Agriculture &amp; Farmer Advisory Portal</h1>
+    <div class="header-controls">
+      <div id="weather-icon" title="Check Weather">🌦️</div>
+      <button class="translate-button" onclick="toggleTranslate()">Translate</button>
+      <div id="google_translate_element"></div>
+    </div>
+  </header>
+
+  <!-- Weather Card (Hidden initially) -->
+  <div id="weather-card">
+    <div id="weather-form">
+      <input type="text" id="city-input" placeholder="Enter city name" />
+      <button onclick="fetchWeather()">Get Forecast</button>
+    </div>
+    <div id="weather-result"></div>
+  </div>
+
+  <main>
+    <div class="roadmap" id="roadmap"></div>
+    <div class="card-section" id="cardSection"></div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 AgriPulse — Smart AI Agriculture &amp; Farmer Advisory System</p>
+  </footer>
+
+  <script>
+   function fetchWeather() {
+  const city = document.getElementById('city-input').value.trim();
+  if (!city) return;
+
+  fetch('/weather', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ city: city })
+  })
+  .then(response => response.json())
+  .then(data => {
+    const resultDiv = document.getElementById('weather-result');
+    resultDiv.innerHTML = '';
+    if (data.error) {
+      const errP = document.createElement('p');
+      errP.style.color = '#ff6b6b';
+      errP.textContent = data.error;
+      resultDiv.appendChild(errP);
+    } else {
+      const currentRainfall = data.rainfall ? `${data.rainfall} mm (last ${data.rainfall_period})` : 'No recent rainfall';
+      const forecastRainfall = data.forecast_rainfall_24h ? `${Number(data.forecast_rainfall_24h).toFixed(1)} mm expected` : 'No rainfall expected';
+
+      const heading = document.createElement('h3');
+      heading.textContent = data.city;
+
+      const iconRow = document.createElement('p');
+      const iconImg = document.createElement('img');
+      iconImg.src = `https://openweathermap.org/img/wn/${encodeURIComponent(data.icon)}@2x.png`;
+      iconImg.alt = data.description || 'Weather icon';
+      iconRow.appendChild(iconImg);
+      iconRow.appendChild(document.createTextNode(` ${data.description}`));
+
+      const lines = [
+        `🌡️ Temperature: ${data.temperature} °C`,
+        `💧 Humidity: ${data.humidity}%`,
+        `🌬️ Wind: ${data.wind} m/s`,
+        `🌧️ Rainfall: ${currentRainfall}`,
+        `☔ 24hr Forecast: ${forecastRainfall}`
+      ];
+
+      resultDiv.appendChild(heading);
+      resultDiv.appendChild(iconRow);
+      lines.forEach(text => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        resultDiv.appendChild(p);
+      });
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    const resultDiv = document.getElementById('weather-result');
+    resultDiv.innerHTML = '';
+    const errP = document.createElement('p');
+    errP.style.color = '#ff6b6b';
+    errP.textContent = 'Error fetching weather data. Please try again.';
+    resultDiv.appendChild(errP);
+  });
+}
+
+    document.getElementById('weather-icon').addEventListener('click', () => {
+      const card = document.getElementById('weather-card');
+      card.style.display = (card.style.display === 'block') ? 'none' : 'block';
+    });
+
+    const cardData = [
+      {
+        title: "Crops",
+        description: "Explore various crops and their information.",
+        img: "{{ url_for('static', filename='images/crops.jpg') }}",
+        link: "{{ url_for('crops1') }}",
+        info: "Get in-depth knowledge about different crops grown in various regions, their growth cycle, and climate requirements."
+      },
+      {
+        title: "Techniques",
+        description: "Learn modern farming techniques and methods.",
+        img: "{{ url_for('static', filename='images/techniques.jpg') }}",
+        link: "{{ url_for('techniques') }}",
+        info: "Discover sustainable and modern techniques like hydroponics, vertical farming, and integrated pest management."
+      },
+      {
+        title: "Crop Recommendation",
+        description: "Get recommendations on the best crops for your region.",
+        img: "{{ url_for('static', filename='images/recommendation.jpg') }}",
+        link: "{{ url_for('crop_recommendation') }}",
+        info: "Enter your soil and climate data to receive AI-powered crop suggestions tailored to your environment."
+      },
+      {
+        title: "Schemes",
+        description: "Discover the latest schemes for farmers and agriculture enthusiasts.",
+        img: "{{ url_for('static', filename='images/schemes.jpg') }}",
+        link: "{{ url_for('scheme_list') }}",
+        info: "Browse government schemes and subsidies available for farmers based on location, crop type, and eligibility."
+      },
+      {
+        title: "Crop Diseases",
+        description: "Discover the diseases which affect crop health and growth.",
+        img: "{{ url_for('static', filename='images/diseases.jpg') }}",
+        link: "{{ url_for('disease_list') }}",
+        info: "Identify crop diseases and find treatment options with expert-backed solutions for prevention and control."
+      },
+      {
+        title: "NPK Advisor",
+        description: "Make your soil more compatible with your crop.",
+        img: "{{ url_for('static', filename='images/advisor.jpg') }}",
+        link: "{{ url_for('npk_input') }}",
+        info: "Check your soil's nitrogen, phosphorus, and potassium levels and get suggestions to optimize fertility."
+      }
+    ];
+
+    const cardSection = document.getElementById("cardSection");
+    const roadmap = document.getElementById("roadmap");
+
+    cardData.forEach((card, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = "card-wrapper";
+      wrapper.innerHTML = `
+        <div class="card-box">
+          <div class="flip-card">
+            <div class="flip-inner">
+              <div class="card-face card-front">
+                <img class="card__background" src="${card.img}" alt="${card.title}" />
+                <div class="card__content">
+                  <h2 class="card__title">${card.title}</h2>
+                  <p class="card__description">${card.description}</p>
+                  <button class="card__button" onclick="window.location.href='${card.link}'">Explore</button>
+                </div>
+              </div>
+              <div class="card-face card-back">
+                <h2>${card.title}</h2>
+                <p>Flip back to view content</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-info-box">
+            <h3>About this section</h3>
+            <p>${card.info}</p>
+          </div>
+        </div>
+      `;
+      cardSection.appendChild(wrapper);
+
+      const point = document.createElement('div');
+      point.className = 'roadmap-point';
+      point.innerText = card.title;
+      roadmap.appendChild(point);
+    });
+
+    // Add click event listeners to flip the cards
+    document.querySelectorAll('.card__button').forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.stopPropagation(); // Prevent card from flipping when button is clicked
+      });
+    });
+
+    // Add flip functionality
+    document.querySelectorAll('.flip-card').forEach(card => {
+      card.addEventListener('dblclick', function() {
+        this.classList.toggle('flipped');
+      });
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const index = [...cardSection.children].indexOf(entry.target);
+          updateRoadmap(index);
+        }
+      });
+    }, {
+      root: null,
+      threshold: 0.6
+    });
+
+    [...cardSection.children].forEach(card => observer.observe(card));
+
+    function updateRoadmap(activeIndex) {
+      document.querySelectorAll('.roadmap-point').forEach((point, i) => {
+        point.classList.toggle('active', i === activeIndex);
+      });
+    }
+
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'as,bn,doi,gu,hi,ks,kn,kok,ma,mai,ml,mr,ne,or,pa,sa,sat,sd,te,ta,ur',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+
+    // Detect language change and store it
+    document.addEventListener("DOMContentLoaded", function () {
+      const selectedLang = localStorage.getItem("selected_lang");
+      if (selectedLang) {
+        setTimeout(() => {
+          const combo = document.querySelector(".goog-te-combo");
+          if (combo) {
+            combo.value = selectedLang;
+            combo.dispatchEvent(new Event("change"));
+          }
+        }, 500);
+      }
+
+      // Listen to user selection and update localStorage
+      const observer = new MutationObserver(() => {
+        const combo = document.querySelector(".goog-te-combo");
+        if (combo && !combo.dataset.listenerAttached) {
+          combo.addEventListener("change", function () {
+            localStorage.setItem("selected_lang", this.value);
+          });
+          combo.dataset.listenerAttached = "true";
+        }
+      });
+
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+    });
+
+    function toggleTranslate() {
+      const el = document.getElementById("google_translate_element");
+      el.style.display = (el.style.display === "none" || el.style.display === "") ? "block" : "none";
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>

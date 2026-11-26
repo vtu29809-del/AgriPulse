@@ -1,0 +1,16 @@
+[project]
+name = "agripulse"
+version = "0.1.0"
+description = "AgriPulse: Smart AI Agriculture & Farmer Advisory System"
+requires-python = ">=3.11"
+dependencies = [
+    "Flask>=3.1.0,<4.0",
+    "joblib>=1.4.0",
+    "numpy>=2.1.0",
+    "requests>=2.32.0",
+    "scikit-learn>=1.6.0",
+    "scipy>=1.14.0",
+]
+
+[tool.vercel]
+entrypoint = "appin:app"
